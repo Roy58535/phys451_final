@@ -11,11 +11,11 @@ print(f"First three eigenenergies: {evals[:3]} [GHz]")
 print(f"First transition energy: {evals[1] - evals[0]} [GHz]")
 print(f"Second transition energy: {evals[2] - evals[1]} [GHz]")
 
-# phi = np.linspace(-np.pi, np.pi, 1001)
-# re, im = build_wavefunction(s[0], phi, N)
-# # print(re)
-# # print(im)
+phi = np.linspace(-np.pi, np.pi, 1001)
+re, im = build_wavefunction(evecs[0], phi)
+# print(re)
+# print(im)
 
-# plot_wavefunction(phi, re, im, "./figures/psi_0.png")
+plot_wavefunction(phi, re, im, r"$\phi$","./figures/psi_0.png")
 
 
