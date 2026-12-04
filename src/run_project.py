@@ -1,21 +1,50 @@
 from .circuit import *
 from .plots import *
+from .drive import *
+from scipy.constants import e, h
 
 EC = 0.30 # Charge Energy [GHz]
 EJ = 15.0 # Josephson Junction Energy [GHz]
 N = 10 # Cutoff charge number
 ng = 0 # Offset charge [2e]
+Csum = e ** 2 / (2 * EC * 1e9 * h) # Total effective capacitance to ground [F]
+Cd = Csum * 0.01 # Effective drive capacitance to ground [F]
+V0 = 1.901e-6 # Drive amplitude [V]
 
 evals, evecs = solve_circuit(EC, EJ, ng, N)
 print(f"First three eigenenergies: {evals[:3]} [GHz]")
 print(f"First transition energy: {evals[1] - evals[0]} [GHz]")
 print(f"Second transition energy: {evals[2] - evals[1]} [GHz]")
 
-phi = np.linspace(-np.pi, np.pi, 1001)
-re, im = build_wavefunction(evecs[0], phi)
+omega_d = 2 * np.pi * (evals[1] - evals[0]) * 1e9
+
+# # Build the phase space wavefunction
+# phi = np.linspace(-np.pi, np.pi, 1001)
+# re, im = build_wavefunction(evecs[0], phi)
 # print(re)
 # print(im)
 
-plot_wavefunction(phi, re, im, r"$\phi$","./figures/psi_0.png")
+# plot_wavefunction(phi, re, im, r"$\phi$","./figures/psi_0.png")
+
+# Square envelope
+def s_square(t):
+    if (t > 10e-9) and (t < 60e-9):
+        return 1
+    return 0
+
+# X gate drive
+def g_x(t):
+    Vd = V0 * s_square(t) * np.cos(t * omega_d)
+    return (2 * e * Cd) / Csum * Vd
 
 
+t_arr = np.linspace(0, 100e-9, 1001)
+sol = drive((evals[:2] - evals[0]) * 1e9 * h, evecs, g_x, t_arr)
+p0 = abs(sol.y[0]) ** 2
+p1 = abs(sol.y[1]) ** 2
+x_gate = np.zeros(1001)
+for i in range(1001):
+    x_gate[i] = g_x(t_arr[i])
+
+plot_drive(t_arr, x_gate, r"$\mathrm{X gate}$", "./figures/x_gate.png")
+plot_state_prob(t_arr, p0, p1, "./figures/drive.png")

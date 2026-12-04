@@ -37,3 +37,14 @@ def build_wavefunction(evec:ndarray, phi:ndarray) -> tuple[ndarray, ndarray]:
         re += evec[i] / np.sqrt(2 * np.pi) * np.cos(n[i] * phi)
         im += evec[i] / np.sqrt(2 * np.pi) * np.sin(n[i] * phi)
     return (re, im)
+
+def get_coupling(i:int, j:int, evecs:ndarray) -> complex:
+    """Calculates the coupling coefficient from j to i state.
+        Args:
+            i (int): target state
+            j (int): origin state
+            evecs (ndarray): eigenvectors in the charge basis
+    """
+    cutoff = evecs.shape[0] // 2
+    charges = np.arange(-cutoff, cutoff + 1)
+    return np.vdot(evecs[:, i], charges * evecs[:, j])

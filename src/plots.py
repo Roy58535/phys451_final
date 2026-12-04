@@ -39,3 +39,31 @@ def plot_wavefunction(phi:ndarray, re:ndarray, im:ndarray, xlabel:str, save_path
     plt.legend(loc="upper right")
     plt.savefig(save_path, dpi=300)
     plt.close()
+
+def plot_drive(t_arr:ndarray, drive:ndarray, label:str, save_path:str) -> None:
+    plt.figure()
+    t_arr *= 1e9
+    plt.plot(t_arr[100:500], drive[100:500], color="mediumturquoise", label=label, linewidth=1)
+    plt.xlabel(r"$t\,[\mathrm{ns}]$")
+    plt.ylabel(r"$V\,[\mathrm{V}]$")
+    # plt.legend(loc="upper right")
+    plt.savefig(save_path, dpi=300)
+    plt.close()
+
+def plot_state_prob(t_arr:ndarray, p0:ndarray, p1:ndarray, save_path:str) -> None:
+    """Plots the probability of measuring 2 states of the system
+        Args:
+            t_arr (ndarray): timestamps [s]
+            p0 (ndarray): probability of measuring |0>
+            p1 (ndarray): probability of measuring |1>
+            save_path (str): desired save path of the figure. Must end in ".png"
+    """
+    plt.figure()
+    t_arr *= 1e9
+    plt.plot(t_arr, p0, color="mediumturquoise", label=r"$P(|0\rangle)$")
+    plt.plot(t_arr, p1, color="hotpink", label=r"$P(|1\rangle)$")
+    plt.xlabel(r"$t\,[\mathrm{ns}]$")
+    plt.ylabel(r"$P$")
+    plt.legend(loc="upper right")
+    plt.savefig(save_path, dpi=300)
+    plt.close()
