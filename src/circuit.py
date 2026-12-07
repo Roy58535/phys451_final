@@ -44,6 +44,8 @@ def get_coupling(i:int, j:int, evecs:ndarray) -> complex:
             i (int): target state
             j (int): origin state
             evecs (ndarray): eigenvectors in the charge basis
+        Returns:
+            (complex): the coupling coefficient <i|n|j>
     """
     cutoff = evecs.shape[0] // 2
     charges = np.arange(-cutoff, cutoff + 1)

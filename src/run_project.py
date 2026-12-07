@@ -40,11 +40,18 @@ def g_x(t):
 
 t_arr = np.linspace(0, 100e-9, 1001)
 sol = drive((evals[:2] - evals[0]) * 1e9 * h, evecs, g_x, t_arr)
-p0 = abs(sol.y[0]) ** 2
-p1 = abs(sol.y[1]) ** 2
+c0, c1 = sol.y
+
+p0 = abs(c0) ** 2
+p1 = abs(c1) ** 2
 x_gate = np.zeros(1001)
 for i in range(1001):
     x_gate[i] = g_x(t_arr[i])
 
 plot_drive(t_arr, x_gate, r"$\mathrm{X gate}$", "./figures/x_gate.png")
 plot_state_prob(t_arr, p0, p1, "./figures/drive.png")
+
+
+c0_draw_bloch = c0[0:800:10]
+c1_draw_bloch = c1[0:800:10]
+plot_bloch(t_arr[000:800:10], c0_draw_bloch, c1_draw_bloch, omega_d, "./figures/x_gate_bloch.gif")
