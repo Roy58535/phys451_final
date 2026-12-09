@@ -5,6 +5,7 @@ from numpy import ndarray
 from matplotlib import animation
 
 plt.rcParams["text.usetex"] = True
+plt.rcParams["text.latex.preamble"] = r"\usepackage{amsmath}"
 
 def plot_stationary_circuit_energies(energies:ndarray, ng:ndarray, save_path:str) -> None:
     """Plots the stationary eigenenergies of a circuit
@@ -162,3 +163,10 @@ def plot_bloch(t_arr:ndarray, c0:ndarray, c1:ndarray, omega:float, save_path:str
     ani = animation.FuncAnimation(fig, update, frames=len(c0), interval=10, blit=True) 
     ani.save(save_path, writer="pillow", fps=30, dpi=300)
 
+def plot_infidelity(x_arr:ndarray, infi:ndarray, x_label:str, save_path:str) -> None:
+    plt.figure()
+    plt.plot(x_arr, infi, color="mediumturquoise")
+    plt.xlabel(x_label)
+    plt.ylabel(r"$\text{Infidelity}\,[\mathrm{\%}]$")
+    plt.savefig(save_path, dpi=300)
+    plt.close()

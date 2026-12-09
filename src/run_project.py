@@ -10,6 +10,7 @@ ng = 0 # Offset charge [2e]
 Csum = e ** 2 / (2 * EC * 1e9 * h) # Total effective capacitance to ground [F]
 Cd = Csum * 0.01 # Effective drive capacitance to ground [F]
 V0 = 1.901e-6 # Drive amplitude [V]
+X = np.array([[0, 1], [1, 0]])
 
 evals, evecs = solve_circuit(EC, EJ, ng, N)
 print(f"First three eigenenergies: {evals[:3]} [GHz]")
@@ -41,20 +42,20 @@ def s_square(t):
     return 0
 
 # X gate drive
-def g_x(t):
-    Vd = V0 * s_square(t) * np.cos(t * omega_ref)
+def g_x(t, v0, w):
+    Vd = v0 * s_square(t) * np.cos(t * w)
     return (2 * e * Cd) / Csum * Vd
 
-
+energies_j = (evals[:2] - evals[0]) * 1e9 * h
 t_arr = np.linspace(0, 100e-9, 1001)
-sol = drive((evals[:2] - evals[0]) * 1e9 * h, evecs, g_x, t_arr)
+sol = drive((evals[:2] - evals[0]) * 1e9 * h, evecs, g_x, t_arr, V0, omega_ref, (1 + 0j, 0 + 0j))
 c0, c1 = sol.y
 
 p0 = abs(c0) ** 2
 p1 = abs(c1) ** 2
 x_gate = np.zeros(1001)
 for i in range(1001):
-    x_gate[i] = g_x(t_arr[i])
+    x_gate[i] = g_x(t_arr[i], V0, omega_ref)
 
 plot_drive(t_arr, x_gate, r"$\mathrm{X gate}$", "./figures/x_gate.png")
 plot_state_prob(t_arr, p0, p1, "./figures/drive.png")
@@ -63,3 +64,17 @@ plot_state_prob(t_arr, p0, p1, "./figures/drive.png")
 c0_draw_bloch = c0[0:800:10]
 c1_draw_bloch = c1[0:800:10]
 # plot_bloch(t_arr[000:800:10], c0_draw_bloch, c1_draw_bloch, omega_d, "./figures/x_gate_bloch.gif")
+
+V0_err = np.linspace(-V0 * 0.5, V0 * 0.5, 100) + V0
+F_avg = np.zeros(100)
+t_gate = t_arr[t_arr <= 60e-9]
+for i in range(100):
+    print(i)
+    sol0 = drive(energies_j, evecs, g_x, t_gate, V0_err[i], omega_ref, (1 + 0j, 0 + 0j))
+    sol1 = drive(energies_j, evecs, g_x, t_gate, V0_err[i], omega_ref, (0 + 0j, 1 + 0j))
+    U_lab = np.column_stack((sol0.y[:, -1], sol1.y[:, -1]))
+    U_rot = np.diag([1, np.exp(1j * omega_ref * sol0.t[-1])]) @ U_lab
+    F_avg[i] = (abs(np.trace(X.conj().T @ U_rot))**2 + 2) / 6
+
+x_infidelity = 1 - F_avg
+plot_infidelity(V0_err - V0, x_infidelity, r"$V_{0, \text{err}}\,[\mathrm{V}]$", "./figures/gate_infidelity_V0.png")
