@@ -165,8 +165,8 @@ def plot_bloch(t_arr:ndarray, c0:ndarray, c1:ndarray, omega:float, save_path:str
 
 def plot_infidelity(x_arr:ndarray, infi:ndarray, x_label:str, save_path:str) -> None:
     plt.figure()
-    plt.plot(x_arr, infi, color="mediumturquoise")
+    plt.plot(x_arr, infi * 100, color="mediumturquoise")
     plt.xlabel(x_label)
-    plt.ylabel(r"$\text{Infidelity}\,[\mathrm{\%}]$")
+    plt.ylabel(r"$1-F_{avg}\,[\mathrm{\%}]$")
     plt.savefig(save_path, dpi=300)
     plt.close()

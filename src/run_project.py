@@ -4,7 +4,7 @@ from .drive import *
 from scipy.constants import e, h
 
 EC = 0.30 # Charge Energy [GHz]
-EJ = 15.0 # Josephson Junction Energy [GHz]
+EJ = 15.0 # Josephson Energy [GHz]
 N = 10 # Cutoff charge number
 ng = 0 # Offset charge [2e]
 Csum = e ** 2 / (2 * EC * 1e9 * h) # Total effective capacitance to ground [F]
@@ -69,7 +69,6 @@ V0_err = np.linspace(-V0 * 0.5, V0 * 0.5, 100) + V0
 F_avg = np.zeros(100)
 t_gate = t_arr[t_arr <= 60e-9]
 for i in range(100):
-    print(i)
     sol0 = drive(energies_j, evecs, g_x, t_gate, V0_err[i], omega_ref, (1 + 0j, 0 + 0j))
     sol1 = drive(energies_j, evecs, g_x, t_gate, V0_err[i], omega_ref, (0 + 0j, 1 + 0j))
     U_lab = np.column_stack((sol0.y[:, -1], sol1.y[:, -1]))
@@ -78,3 +77,17 @@ for i in range(100):
 
 x_infidelity = 1 - F_avg
 plot_infidelity(V0_err - V0, x_infidelity, r"$V_{0, \text{err}}\,[\mathrm{V}]$", "./figures/gate_infidelity_V0.png")
+
+wd_err = np.linspace(-omega_ref * 0.05, omega_ref * 0.05, 1000) + omega_ref
+F_avg = np.zeros(1000)
+for i in range(1000):
+    print(f"Progress: {i}")
+    sol0 = drive(energies_j, evecs, g_x, t_gate, V0, wd_err[i], (1 + 0j, 0 + 0j))
+    sol1 = drive(energies_j, evecs, g_x, t_gate, V0, wd_err[i], (0 + 0j, 1 + 0j))
+    U_lab = np.column_stack((sol0.y[:, -1], sol1.y[:, -1]))
+    U_rot = np.diag([1, np.exp(1j * omega_ref * sol0.t[-1])]) @ U_lab
+    F_avg[i] = (abs(np.trace(X.conj().T @ U_rot))**2 + 2) / 6
+
+x_infidelity = 1 - F_avg
+plot_infidelity(wd_err - omega_ref, x_infidelity, r"$\omega_{d, \text{err}}\,[\mathrm{rad/s}]$", "./figures/gate_infidelity_wd.png")
+
