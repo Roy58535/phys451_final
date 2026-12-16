@@ -18,7 +18,7 @@ def plot_stationary_circuit_energies(energies:ndarray, ng:ndarray, save_path:str
     for i in range(len(energies)):
         plt.plot(ng, energies[i], label=rf"$E_{i}$")
     plt.xlabel(r"$n_g\,[\mathrm{2e}]$")
-    plt.ylabel(r"$E$")
+    plt.ylabel(r"$E\,[\mathrm{GHz}]$")
     plt.legend(loc="upper right")
     plt.savefig(save_path, dpi=300)
     plt.close()
@@ -44,12 +44,18 @@ def plot_wavefunction(phi:ndarray, re:ndarray, im:ndarray, xlabel:str, save_path
     plt.close()
 
 def plot_drive(t_arr:ndarray, drive:ndarray, label:str, save_path:str) -> None:
+    """Plots the drive pulse
+        Args:
+            t_arr (ndarray): timestamps [s]
+            drive (ndarray): drive pulse
+            label (str): label
+            save_path (str): desired save path of the figure. Must end in ".png"
+    """
     plt.figure()
     t_arr = t_arr * 1e9
     plt.plot(t_arr[100:500], drive[100:500], color="mediumturquoise", label=label, linewidth=1)
     plt.xlabel(r"$t\,[\mathrm{ns}]$")
     plt.ylabel(r"$V\,[\mathrm{V}]$")
-    # plt.legend(loc="upper right")
     plt.savefig(save_path, dpi=300)
     plt.close()
 
@@ -72,10 +78,27 @@ def plot_state_prob(t_arr:ndarray, p0:ndarray, p1:ndarray, save_path:str) -> Non
     plt.close()
 
 def get_bloch_vector(c0:complex, c1:complex, t:float, omega:float) -> tuple[float, float, float]:
+    """Returns the cartesian Bloch vector of a state
+        Args:
+            c0 (complex): complex amplitude of the 0 state
+            c1 (complex): complex amplitude of the 1 state
+            t (float): timestamp
+            omega (float): global rotation frequency
+        Returns:
+            tuple[float, float, float]: the (x, y, z) coordinates of the Bloch vector in Cartesian coordinates, with global rotation removed
+    """
     xy_rot = 2 * np.conj(c0) * c1 * np.exp(1j * omega * t)
     return (xy_rot.real, xy_rot.imag, abs(c0) ** 2 - abs(c1) ** 2)
 
 def plot_bloch_vector(t_arr:ndarray, c0:ndarray, c1:ndarray, omega:float, save_path:str) -> None:
+    """Plots the static Bloch vector on the Bloch sphere
+        Args:
+            t_arr (ndarray): timestamps [s]
+            c0 (ndarray): complex amplitude of the 0 state
+            c1 (ndarray): complex amplitude of the 1 state
+            omega (float): global rotation frequency
+            save_path (str): desired save path of the figure. Must end in ".png"
+    """
     fig = plt.figure()
     ax = fig.add_subplot(projection="3d")
 
@@ -102,6 +125,7 @@ def plot_bloch(t_arr:ndarray, c0:ndarray, c1:ndarray, omega:float, save_path:str
             t_arr (ndarray): timestamps [s]
             c0 (ndarray): complex amplitude of |0>
             c1 (ndarray): complex amplitude of |1>
+            omega (float): the global rotation frequency
             save_path (str): desired save path of the figure. Must end in ".gif"
     """
 
@@ -164,6 +188,13 @@ def plot_bloch(t_arr:ndarray, c0:ndarray, c1:ndarray, omega:float, save_path:str
     ani.save(save_path, writer="pillow", fps=30, dpi=300)
 
 def plot_infidelity(x_arr:ndarray, infi:ndarray, x_label:str, save_path:str) -> None:
+    """Plots the average gate infidelity
+        Args:
+            t_arr (ndarray): timestamps [s]
+            infi (ndarray): average gate infidelity
+            x_label (str): x-axis label
+            save_path (str): desired save path of the figure. Must end in ".png"
+    """
     plt.figure()
     plt.plot(x_arr, infi * 100, color="mediumturquoise")
     plt.xlabel(x_label)
